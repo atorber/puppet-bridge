@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Install wechaty-puppet-bridge and run a Wechaty bot against a supported backend.
+description: Install wechaty-puppet-bridge and run a Wechaty bot against agent-wechat.
 ---
 
 ## Install
@@ -9,7 +9,7 @@ description: Install wechaty-puppet-bridge and run a Wechaty bot against a suppo
 npm i wechaty wechaty-puppet-bridge
 ```
 
-Pin a version that matches the backend you need. Newer releases add backends without removing older ones; check the [backends overview](./backends/overview/) for the package version that ships each agent.
+You also need a running [agent-wechat](https://github.com/atorber/agent-wechat) daemon (`wx serve`) with an account already logged in. See [Connect the daemon](./agent-wechat/) for tokens and scopes.
 
 ## Minimal Wechaty bot
 
@@ -32,16 +32,19 @@ bot.on('message', msg => {
 await bot.start()
 ```
 
-This example uses **agent-wechat**. Other backends use different Puppet classes and options — see [Backends](./backends/overview/).
+## Prerequisites
 
-## Prerequisites by backend
-
-| Backend | You need |
+| What | Details |
 | --- | --- |
-| [agent-wechat](./backends/agent-wechat/) | Running `wx serve`, logged-in account, API token |
-| [Gewechat](./backends/gewechat/) | Running Gewechat service + app id / token |
-| [WeChatFerry](./backends/wechatferry/) | Windows host with WeChatFerry attached to a supported WeChat client |
-| wxhelper / wxbot | Matching WeChat client version and helper DLL / service |
+| Daemon | `wx serve` listening (default `http://127.0.0.1:6174`) |
+| Account | Already connected / logged in on the daemon |
+| Token | Bearer token with `read` + `send` (add `media` / `admin` as needed) |
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `AGENT_WECHAT_URL` | no | `http://127.0.0.1:6174` |
+| `AGENT_WECHAT_TOKEN` | yes | — |
+| `AGENT_WECHAT_ACCOUNT` | yes | daemon account id |
 
 ## Examples in this repo
 

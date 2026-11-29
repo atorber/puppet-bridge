@@ -1,5 +1,5 @@
 ---
-title: agent-wechat
+title: Connect the daemon
 description: Connect Wechaty to a running agent-wechat daemon over HTTP and SSE.
 ---
 
@@ -52,8 +52,6 @@ await bot.start()
 
 ## How inbound messages work
 
-agent-wechat exposes a native SSE endpoint. The Bridge:
-
 1. Checks daemon status (`state` is `ready` while serving)
 2. Confirms the account `connection` is `online` (calls `POST /connect` if needed)
 3. Opens `GET /v1/accounts/{account}/events/stream?newest=true`
@@ -66,8 +64,8 @@ agent-wechat exposes a native SSE endpoint. The Bridge:
 
 **Not supported here:** QR login inside puppet-bridge, mini-program / location / contact-card send, setting a non-empty room announcement, tags, changing self name / signature.
 
-Bridge-only helpers (mute, pin, room my-name) exist on the agent Bridge but have no matching Wechaty Puppet API.
+Bridge-only helpers (mute, pin, room my-name) exist on the Bridge but have no matching Wechaty Puppet API.
 
 ## Options
 
-See [Options](../reference/options/#agent-wechat) for the full constructor fields.
+See [Options](./reference/options/) for the full constructor fields.

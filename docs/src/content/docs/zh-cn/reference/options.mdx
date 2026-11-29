@@ -1,9 +1,9 @@
 ---
 title: 配置项
-description: puppet-bridge 各后端的构造参数。
+description: PuppetAgentWechat 的构造参数。
 ---
 
-## agent-wechat（`PuppetAgentWechat`）
+## `PuppetAgentWechat`
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
@@ -15,7 +15,3 @@ description: puppet-bridge 各后端的构造参数。
 | `mediaWaitMs` | `number` | 否 | 媒体任务等待上限（默认 120s） |
 
 示例机器人使用的环境变量对应同上：`AGENT_WECHAT_URL`、`AGENT_WECHAT_TOKEN`、`AGENT_WECHAT_ACCOUNT`。
-
-## 其他后端
-
-各 Agent 参数名不同。请直接看 `src/agents/` 下的 TypeScript 类型与 `examples/` 中的示例。

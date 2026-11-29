@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'puppet-bridge',
-      description: 'Bridge open-source WeChat bots into Wechaty as puppets.',
+      description: 'Use Wechaty with an agent-wechat daemon over HTTP and SSE.',
       defaultLocale: 'root',
       locales,
       customCss: [ './src/styles/custom.css' ],
@@ -37,28 +37,13 @@ export default defineConfig({
           ],
         },
         {
-          label: 'Backends',
-          translations: { 'zh-CN': '后端对接' },
+          label: 'agent-wechat',
+          translations: { 'zh-CN': 'agent-wechat' },
           items: [
             {
-              label: 'Overview',
-              translations: { 'zh-CN': '后端一览' },
-              slug: 'backends/overview',
-            },
-            {
-              label: 'agent-wechat',
-              translations: { 'zh-CN': 'agent-wechat' },
-              slug: 'backends/agent-wechat',
-            },
-            {
-              label: 'Gewechat',
-              translations: { 'zh-CN': 'Gewechat' },
-              slug: 'backends/gewechat',
-            },
-            {
-              label: 'WeChatFerry',
-              translations: { 'zh-CN': 'WeChatFerry' },
-              slug: 'backends/wechatferry',
+              label: 'Connect the daemon',
+              translations: { 'zh-CN': '对接 daemon' },
+              slug: 'agent-wechat',
             },
           ],
         },

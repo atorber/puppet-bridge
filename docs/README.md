@@ -1,6 +1,6 @@
 # puppet-bridge docs
 
-Astro + Starlight site (same stack as agent-wechat docs, simplified).
+Astro + Starlight site focused on **agent-wechat** and shared Puppet/Bridge concepts.
 
 ```bash
 npm install

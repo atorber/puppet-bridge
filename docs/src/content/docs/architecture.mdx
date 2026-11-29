@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How puppet-bridge maps Wechaty Puppet calls onto backend agents.
+description: How puppet-bridge maps Wechaty Puppet calls onto the agent-wechat daemon.
 ---
 
 ## Layers
@@ -8,35 +8,34 @@ description: How puppet-bridge maps Wechaty Puppet calls onto backend agents.
 ```text
 Wechaty Bot / plugins
         ↓
-Puppet*  →  Bridge  →  Client (HTTP / WS / MQTT / SSE)
-                              ↓
-                         Bot backend / daemon
+PuppetAgentWechat  →  Bridge  →  Client (HTTP + SSE)
+                                      ↓
+                               agent-wechat (wx serve)
 ```
 
 1. **Puppet** — implements `wechaty-puppet` methods (`messageSendText`, `contactList`, …) and emits Wechaty events.
-2. **Bridge** — backend-specific adapter. Translates Wechaty-shaped calls into the agent API and normalizes inbound events.
-3. **Client** — transport to the agent (REST, WebSocket, MQTT, or SSE).
+2. **Bridge** — translates Wechaty-shaped calls into the agent-wechat HTTP API and normalizes inbound events.
+3. **Client** — HTTP requests for reads/sends, and an SSE watcher for live events.
 
 ## Inbound messages
 
-How events reach Wechaty depends on the backend:
+agent-wechat exposes a native SSE stream. After login the Bridge:
 
-| Backend | Inbound path |
-| --- | --- |
-| agent-wechat | Native **SSE** (`GET /v1/accounts/{id}/events/stream`) then REST fetch of the message |
-| Gewechat | HTTP callback / poll as configured by that service |
-| WeChatFerry / wxhelper | Local hooks or IPC from the helper process |
-
-For agent-wechat, the Bridge opens the SSE stream after login, handles `message.committed`, loads `GET /messages/{id}`, then emits a Wechaty `message` event.
+1. Opens `GET /v1/accounts/{account}/events/stream?newest=true`
+2. Handles `message.committed` (and `message.recalled`)
+3. Loads the message with `GET /v1/accounts/{account}/messages/{id}`
+4. Emits a Wechaty `message` event
+5. Acknowledges progress with `POST /v1/accounts/{account}/consumers/{name}/ack`
 
 ## Outbound messages
 
-Puppet methods call Bridge send helpers. Backends that require idempotency (agent-wechat) generate an `Idempotency-Key` per attempt and surface uncertain outcomes instead of silently retrying with a new key.
+Puppet send methods call Bridge helpers. Sends that need at-most-once semantics use an `Idempotency-Key` per attempt. If the outcome is uncertain, the Bridge reports the key instead of silently retrying with a new one.
 
 ## Source layout
 
 | Path | Role |
 | --- | --- |
-| `src/puppet/puppet-bridge-*.ts` | Wechaty Puppet implementations |
-| `src/agents/<name>/` | Bridge + client for one backend |
-| `examples/` | Runnable Wechaty and raw-bridge samples |
+| `src/puppet/puppet-bridge-agent-wechat.ts` | Wechaty Puppet |
+| `src/agents/agent-wechat/` | Bridge + HTTP/SSE client |
+| `examples/ripe-wechaty-agent-wechat.ts` | Sample Wechaty bot |
+| `examples/raw-bridge-agent-wechat.ts` | Bridge-only smoke example |

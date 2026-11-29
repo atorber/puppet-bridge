@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 安装 wechaty-puppet-bridge，并用支持的后端跑起一个 Wechaty 机器人。
+description: 安装 wechaty-puppet-bridge，并对接 agent-wechat 跑起 Wechaty 机器人。
 ---
 
 ## 安装
@@ -9,7 +9,7 @@ description: 安装 wechaty-puppet-bridge，并用支持的后端跑起一个 We
 npm i wechaty wechaty-puppet-bridge
 ```
 
-请按你使用的后端选择合适的包版本。新版本会增加后端，一般不会立刻删掉旧后端；各 Agent 对应的版本见 [后端一览](./backends/overview/)。
+还需要已运行的 [agent-wechat](https://github.com/atorber/agent-wechat) daemon（`wx serve`），且账号已在 daemon 侧登录。Token 与权限见 [对接 daemon](./agent-wechat/)。
 
 ## 最小示例
 
@@ -32,16 +32,19 @@ bot.on('message', msg => {
 await bot.start()
 ```
 
-上面示例使用 **agent-wechat**。其他后端的 Puppet 类和参数不同，见 [后端对接](./backends/overview/)。
+## 前置条件
 
-## 各后端前置条件
-
-| 后端 | 你需要准备 |
+| 项目 | 说明 |
 | --- | --- |
-| [agent-wechat](./backends/agent-wechat/) | 已运行的 `wx serve`、已登录账号、API token |
-| [Gewechat](./backends/gewechat/) | 已运行的 Gewechat 服务与凭证 |
-| [WeChatFerry](./backends/wechatferry/) | Windows 主机 + 匹配版本的微信客户端与 Ferry |
-| wxhelper / wxbot | 匹配的微信客户端版本与 helper / 服务 |
+| Daemon | `wx serve` 已监听（默认 `http://127.0.0.1:6174`） |
+| 账号 | 已在 daemon 侧连接 / 登录 |
+| Token | 具备 `read` + `send`（按需再加 `media` / `admin`） |
+
+| 变量 | 必填 | 默认 |
+| --- | --- | --- |
+| `AGENT_WECHAT_URL` | 否 | `http://127.0.0.1:6174` |
+| `AGENT_WECHAT_TOKEN` | 是 | — |
+| `AGENT_WECHAT_ACCOUNT` | 是 | daemon 账号 id |
 
 ## 仓库内示例
 
@@ -56,5 +59,5 @@ npm run start:ripe:agent-wechat:info
 ```
 
 :::aside[说明]
-示例脚本会加载 `dotenv`，也可以把同样的变量写进本地 `.env`，不必在 shell 里 export。
+示例脚本会加载 `dotenv`，也可以把同样的变量写进本地 `.env`。
 :::

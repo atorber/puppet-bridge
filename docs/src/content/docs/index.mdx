@@ -1,9 +1,9 @@
 ---
 title: puppet-bridge
-description: Bridge open-source WeChat bots into Wechaty as puppets.
+description: Use Wechaty with an agent-wechat daemon over HTTP and SSE.
 template: splash
 hero:
-  tagline: A Wechaty Puppet that connects open-source WeChat bots over HTTP, WebSocket, MQTT or SSE — without a paid Wechaty token.
+  tagline: A Wechaty Puppet for agent-wechat — talk to a running wx serve daemon over HTTP and SSE, without a paid Wechaty token.
   actions:
     - text: Get started
       link: getting-started/
@@ -17,19 +17,19 @@ hero:
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
 ```text
-Wechaty app  →  puppet-bridge (Puppet → Bridge → Client)  →  Bot backend  ⇄  WeChat
+Wechaty app  →  PuppetAgentWechat  →  Bridge  →  agent-wechat (wx serve)  ⇄  WeChat
 ```
 
-`puppet-bridge` implements the Wechaty Puppet interface and forwards calls to a chosen backend agent. Each backend has its own Bridge that talks to that project's API.
+`puppet-bridge` implements the Wechaty Puppet interface for [agent-wechat](https://github.com/atorber/agent-wechat). Your bot keeps using Wechaty APIs; the Puppet talks to the daemon’s HTTP `/v1` API and event stream.
 
 <CardGrid>
   <Card title="Install and run" icon="rocket">
-    Install the npm package and pick a backend. [Getting started →](./getting-started/)
+    Install the npm package and point it at `wx serve`. [Getting started →](./getting-started/)
   </Card>
-  <Card title="agent-wechat" icon="puzzle">
-    Native daemon over HTTP `/v1` + SSE. [agent-wechat guide →](./backends/agent-wechat/)
+  <Card title="Daemon setup" icon="puzzle">
+    Token, account, SSE inbound path. [agent-wechat guide →](./agent-wechat/)
   </Card>
   <Card title="How it fits together" icon="information">
-    Puppet, Bridge, and Agent layers. [Architecture →](./architecture/)
+    Puppet, Bridge, and Client layers. [Architecture →](./architecture/)
   </Card>
 </CardGrid>
