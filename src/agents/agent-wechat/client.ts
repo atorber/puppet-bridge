@@ -447,7 +447,6 @@ export class AgentWechatClient {
     )
   }
 
-
   async connect (accountId: string): Promise<NativeOperation> {
     return this.request<NativeOperation>(
       'POST',
@@ -624,7 +623,6 @@ export class AgentWechatClient {
       {},
     )
   }
-
 
   async setThreadPinned (
     accountId: string,
