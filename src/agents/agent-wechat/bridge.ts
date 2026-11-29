@@ -486,7 +486,6 @@ class Bridge extends EventEmitter implements BridgeInterface {
     )
   }
 
-
   // --- BridgeInterface: session / callbacks ---------------------------------
 
   async reconnection (): Promise<void> {
@@ -791,7 +790,7 @@ class Bridge extends EventEmitter implements BridgeInterface {
     for (let page = 0; page < 50; page++) {
       const result = await this.client.contactRequests(this.account, { cursor, limit: 100 })
       for (const item of result.items) {
-        if (!item || typeof item !== 'object' || !item.id || (item as { deleted?: boolean }).deleted) continue
+        if (!item.id || (item as { deleted?: boolean }).deleted) continue
         // Keep outgoing history; for incoming only surface actionable requests.
         if (item.direction !== 'outgoing' && item.actionable === false) continue
         const payload = this.toFriendshipPayload(item)
