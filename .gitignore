@@ -74,3 +74,4 @@ tests/test2.js
 docs/node_modules/
 docs/dist/
 docs/.astro/
+package-lock.json
