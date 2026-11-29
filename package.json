@@ -1,6 +1,6 @@
 {
   "name": "wechaty-puppet-bridge",
-  "version": "0.17.11",
+  "version": "0.17.12",
   "description": "Puppet Bridge for Wechaty",
   "type": "module",
   "exports": {
