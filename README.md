@@ -69,17 +69,31 @@ npm i wechaty-puppet-bridge@0.16.0
 
 令牌建议 scopes：`read` + `send` + `media`（群编辑与好友申请再加 `admin`）。
 
+**如何拿到三个环境变量：**
+
+```bash
+# 1) URL：本机默认监听（改过 listen / 走反代则换成对应 origin，不要带 /v1）
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+wx status --json   # 确认 daemon 在跑；dataDir 也在这里
+
+# 2) ACCOUNT：选 connection 为 online 的 id
+wx accounts list --json
+export AGENT_WECHAT_ACCOUNT=<account-id>
+
+# 3) TOKEN：创建限定权限的令牌（创建时只打印一次）；或读 <dataDir>/api-token
+wx tokens create puppet-bridge \
+  --accounts "$AGENT_WECHAT_ACCOUNT" \
+  --scopes read --scopes send --scopes media --json
+export AGENT_WECHAT_TOKEN=<token 字段>
+```
+
+更完整的说明见文档：[对接 daemon · 如何获取这些值](https://atorber.github.io/puppet-bridge/zh-cn/agent-wechat/#如何获取这些值)。
+
 ```bash
 # 终端 1：启动 daemon 并确保账号已登录
 wx serve
 
-# 终端 2：创建只读+发送权限的令牌（示例）
-wx tokens create puppet-bridge --accounts <ACCOUNT_ID> --scopes read --scopes send
-
-# 终端 3：跑 Wechaty 示例
-export AGENT_WECHAT_URL=http://127.0.0.1:6174
-export AGENT_WECHAT_TOKEN=<token>
-export AGENT_WECHAT_ACCOUNT=<ACCOUNT_ID>
+# 终端 2：跑 Wechaty 示例（环境变量按上面设置好）
 npm run start:ripe:agent-wechat:info
 ```
 

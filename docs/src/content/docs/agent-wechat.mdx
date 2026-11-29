@@ -26,6 +26,100 @@ wx tokens create puppet-bridge \
 | `AGENT_WECHAT_TOKEN` | yes | — |
 | `AGENT_WECHAT_ACCOUNT` | yes | daemon account id |
 
+## How to get these values
+
+Start from a machine where the [agent-wechat](https://github.com/atorber/agent-wechat) CLI (`wx`) can talk to your daemon.
+
+### 1. `AGENT_WECHAT_URL`
+
+Default local listener:
+
+```text
+http://127.0.0.1:6174
+```
+
+Confirm the daemon is up:
+
+```bash
+wx status --json
+# or
+curl -sS http://127.0.0.1:6174/v1/status
+```
+
+If you changed the listen address (or use HTTPS / a reverse proxy / tunnel), put that origin in `AGENT_WECHAT_URL` — **without** the `/v1` suffix. Example: `https://wechat.example.com`.
+
+### 2. `AGENT_WECHAT_ACCOUNT`
+
+List accounts on the daemon and copy the `id` of an **online** account:
+
+```bash
+wx accounts list --json
+```
+
+Example shape:
+
+```json
+{
+  "items": [
+    {
+      "id": "account-14675489135295484865",
+      "alias": "account-1",
+      "connection": "online",
+      "ownUsername": "wxid_..."
+    }
+  ]
+}
+```
+
+Use that `id` as `AGENT_WECHAT_ACCOUNT`. Prefer a row with `connection: "online"` (or `authenticated: true`). If none exist yet, create and log in first (`wx accounts create`, `wx auth login`) — see the agent-wechat setup docs.
+
+### 3. `AGENT_WECHAT_TOKEN`
+
+**Option A — scoped token (recommended for puppet-bridge)**
+
+Create a token limited to this account and the scopes you need. The secret is printed **once** in the `token` field:
+
+```bash
+wx tokens create puppet-bridge \
+  --accounts <ACCOUNT_ID> \
+  --scopes read \
+  --scopes send \
+  --scopes media \
+  --json
+```
+
+Add `--scopes admin` if you need group edits or friendship add/accept. Add `--scopes read-state` if you will mark chats read.
+
+**Option B — owner token on the same machine**
+
+On first start the daemon writes an owner token to `<dataDir>/api-token`. Find `dataDir` with `wx status --json` (common defaults: `~/.local/share/agent-wechat`, or a desktop Application Support hub).
+
+```bash
+# replace with dataDir from wx status --json if different
+export AGENT_WECHAT_TOKEN="$(cat ~/.local/share/agent-wechat/api-token)"
+```
+
+Prefer Option A for bots: narrower scopes, easier to revoke (`wx tokens revoke`).
+
+### Put it together
+
+```bash
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_ACCOUNT=<id from wx accounts list>
+export AGENT_WECHAT_TOKEN=<token from wx tokens create>
+
+# optional: write a local .env for the sample bots
+cat > .env <<EOF
+AGENT_WECHAT_URL=$AGENT_WECHAT_URL
+AGENT_WECHAT_ACCOUNT=$AGENT_WECHAT_ACCOUNT
+AGENT_WECHAT_TOKEN=$AGENT_WECHAT_TOKEN
+EOF
+```
+
+:::aside[Good to know]
+API tokens and WeChat logins are separate. Revoking a token does not log out of WeChat, and logging out does not revoke tokens. Keep tokens out of git and URLs.
+:::
+
 ## Run the sample
 
 ```bash

@@ -26,6 +26,100 @@ wx tokens create puppet-bridge \
 | `AGENT_WECHAT_TOKEN` | 是 | — |
 | `AGENT_WECHAT_ACCOUNT` | 是 | daemon 账号 id |
 
+## 如何获取这些值
+
+在能用 [agent-wechat](https://github.com/atorber/agent-wechat) CLI（`wx`）访问 daemon 的机器上操作。
+
+### 1. `AGENT_WECHAT_URL`
+
+本机默认监听地址：
+
+```text
+http://127.0.0.1:6174
+```
+
+确认 daemon 在跑：
+
+```bash
+wx status --json
+# 或
+curl -sS http://127.0.0.1:6174/v1/status
+```
+
+若改过监听地址（或走了 HTTPS / 反代 / 隧道），把对应 **origin** 填进 `AGENT_WECHAT_URL`，**不要**带 `/v1`。例如：`https://wechat.example.com`。
+
+### 2. `AGENT_WECHAT_ACCOUNT`
+
+列出账号，复制状态为 **online** 的那条 `id`：
+
+```bash
+wx accounts list --json
+```
+
+返回大致为：
+
+```json
+{
+  "items": [
+    {
+      "id": "account-14675489135295484865",
+      "alias": "account-1",
+      "connection": "online",
+      "ownUsername": "wxid_..."
+    }
+  ]
+}
+```
+
+把该 `id` 作为 `AGENT_WECHAT_ACCOUNT`。优先选 `connection: "online"`（或 `authenticated: true`）的账号。若还没有账号，先按 agent-wechat 文档创建并登录（`wx accounts create`、`wx auth login`）。
+
+### 3. `AGENT_WECHAT_TOKEN`
+
+**方式 A — 限定范围的令牌（推荐给 puppet-bridge）**
+
+按账号与所需权限创建；密钥只在创建时打印一次（`token` 字段）：
+
+```bash
+wx tokens create puppet-bridge \
+  --accounts <ACCOUNT_ID> \
+  --scopes read \
+  --scopes send \
+  --scopes media \
+  --json
+```
+
+需要改群或好友申请/接受时再加 `--scopes admin`；需要标已读再加 `--scopes read-state`。
+
+**方式 B — 本机 owner 令牌**
+
+daemon 首次启动会在 `<dataDir>/api-token` 写入 owner 令牌。用 `wx status --json` 查看 `dataDir`（常见默认：`~/.local/share/agent-wechat`，桌面版可能在 Application Support 的 hub 下）。
+
+```bash
+# 若 dataDir 不同，换成 wx status --json 里的路径
+export AGENT_WECHAT_TOKEN="$(cat ~/.local/share/agent-wechat/api-token)"
+```
+
+机器人场景更建议方式 A：权限更小，也方便 `wx tokens revoke` 吊销。
+
+### 拼在一起
+
+```bash
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_ACCOUNT=<来自 wx accounts list 的 id>
+export AGENT_WECHAT_TOKEN=<来自 wx tokens create 的 token>
+
+# 可选：写给示例机器人用的本地 .env
+cat > .env <<EOF
+AGENT_WECHAT_URL=$AGENT_WECHAT_URL
+AGENT_WECHAT_ACCOUNT=$AGENT_WECHAT_ACCOUNT
+AGENT_WECHAT_TOKEN=$AGENT_WECHAT_TOKEN
+EOF
+```
+
+:::aside[说明]
+API 令牌与微信登录是两回事。吊销令牌不会退出微信登录，退出登录也不会吊销令牌。不要把令牌写进 git 或 URL。
+:::
+
 ## 跑示例
 
 ```bash
