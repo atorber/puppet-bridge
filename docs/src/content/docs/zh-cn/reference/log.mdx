@@ -1,0 +1,38 @@
+---
+title: 更新记录
+description: puppet-bridge 文档站点的近期变更。
+---
+
+本页记录对已发布包与文档有影响的关键更新。
+
+## 0.17.14
+
+- 在 Trusted Publishing 尚未完成验证期间，恢复 token 发布兜底，确保 npm 发布稳定。
+- workflow 仍保留 `id-token` 权限，验证完成后可重新切回 OIDC。
+
+## 0.17.13
+
+- 发布流程切换到 Trusted Publishing（OIDC 路径）。
+- 补充了 `AGENT_WECHAT_URL`、`AGENT_WECHAT_TOKEN`、`AGENT_WECHAT_ACCOUNT` 的获取说明。
+
+## 0.17.12
+
+- 新增 agent-wechat 对接环境变量获取步骤（中英文）。
+
+## 0.17.11
+
+- 因根目录不再跟踪 `package-lock.json`，CI 安装步骤改为 `npm install`。
+
+## 0.17.10
+
+- 官网文档收敛为 agent-wechat + 公共基础内容。
+
+## 0.17.9
+
+- 新增 docs 站点与 GitHub Pages 工作流。
+- 接入 agent-wechat Puppet/Bridge 能力与示例。
+
+## 0.17.8 及更早
+
+- 历史多后端桥接支持与持续适配更新。
+- 完整细节请查看 git 提交历史和 npm 版本记录。

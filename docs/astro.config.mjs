@@ -61,6 +61,11 @@ export default defineConfig({
               translations: { 'zh-CN': '能力对照' },
               slug: 'reference/capabilities',
             },
+            {
+              label: 'Log',
+              translations: { 'zh-CN': '更新记录' },
+              slug: 'reference/log',
+            },
           ],
         },
       ],
