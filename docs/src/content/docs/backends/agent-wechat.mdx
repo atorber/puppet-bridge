@@ -1,0 +1,73 @@
+---
+title: agent-wechat
+description: Connect Wechaty to a running agent-wechat daemon over HTTP and SSE.
+---
+
+[`agent-wechat`](https://github.com/atorber/agent-wechat) runs a native WeChat daemon (`wx serve`). puppet-bridge talks to its public HTTP API v1 and the event stream — it does **not** embed QR login.
+
+## What you need
+
+1. `wx serve` listening (default `http://127.0.0.1:6174`)
+2. An account already connected / logged in on the daemon
+3. A bearer token with scopes `read` + `send` (+ `media` for attachments; + `admin` for group edits and friendship mutations)
+
+```bash
+wx serve
+wx tokens create puppet-bridge \
+  --accounts <ACCOUNT_ID> \
+  --scopes read --scopes send --scopes media
+```
+
+## Environment
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `AGENT_WECHAT_URL` | no | `http://127.0.0.1:6174` |
+| `AGENT_WECHAT_TOKEN` | yes | — |
+| `AGENT_WECHAT_ACCOUNT` | yes | daemon account id |
+
+## Run the sample
+
+```bash
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_TOKEN=<token>
+export AGENT_WECHAT_ACCOUNT=<ACCOUNT_ID>
+npm run start:ripe:agent-wechat:info
+```
+
+Or construct the puppet yourself:
+
+```typescript
+import { WechatyBuilder } from 'wechaty'
+import { PuppetAgentWechat } from 'wechaty-puppet-bridge'
+
+const puppet = new PuppetAgentWechat({
+  baseUrl: process.env.AGENT_WECHAT_URL || 'http://127.0.0.1:6174',
+  token: process.env.AGENT_WECHAT_TOKEN!,
+  account: process.env.AGENT_WECHAT_ACCOUNT!,
+})
+const bot = WechatyBuilder.build({ puppet })
+await bot.start()
+```
+
+## How inbound messages work
+
+agent-wechat exposes a native SSE endpoint. The Bridge:
+
+1. Checks daemon status (`state` is `ready` while serving)
+2. Confirms the account `connection` is `online` (calls `POST /connect` if needed)
+3. Opens `GET /v1/accounts/{account}/events/stream?newest=true`
+4. On `message.committed`, loads the message over REST and emits Wechaty `message`
+5. Acknowledges the cursor with `POST /consumers/{name}/ack`
+
+## Supported vs not
+
+**Supported:** text (with group @), image / file / video / voice send and download, URL cards, recall, contact and room lists, room create / add / del / quit / rename, contact remark and avatar, room announcement get/clear, friendship search / add / accept, conversation read-mark.
+
+**Not supported here:** QR login inside puppet-bridge, mini-program / location / contact-card send, setting a non-empty room announcement, tags, changing self name / signature.
+
+Bridge-only helpers (mute, pin, room my-name) exist on the agent Bridge but have no matching Wechaty Puppet API.
+
+## Options
+
+See [Options](../reference/options/#agent-wechat) for the full constructor fields.

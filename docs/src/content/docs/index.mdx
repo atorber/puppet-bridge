@@ -1,0 +1,35 @@
+---
+title: puppet-bridge
+description: Bridge open-source WeChat bots into Wechaty as puppets.
+template: splash
+hero:
+  tagline: A Wechaty Puppet that connects open-source WeChat bots over HTTP, WebSocket, MQTT or SSE — without a paid Wechaty token.
+  actions:
+    - text: Get started
+      link: getting-started/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/atorber/puppet-bridge
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+```text
+Wechaty app  →  puppet-bridge (Puppet → Bridge → Client)  →  Bot backend  ⇄  WeChat
+```
+
+`puppet-bridge` implements the Wechaty Puppet interface and forwards calls to a chosen backend agent. Each backend has its own Bridge that talks to that project's API.
+
+<CardGrid>
+  <Card title="Install and run" icon="rocket">
+    Install the npm package and pick a backend. [Getting started →](./getting-started/)
+  </Card>
+  <Card title="agent-wechat" icon="puzzle">
+    Native daemon over HTTP `/v1` + SSE. [agent-wechat guide →](./backends/agent-wechat/)
+  </Card>
+  <Card title="How it fits together" icon="information">
+    Puppet, Bridge, and Agent layers. [Architecture →](./architecture/)
+  </Card>
+</CardGrid>

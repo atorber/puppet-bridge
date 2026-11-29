@@ -1,0 +1,60 @@
+---
+title: Getting started
+description: Install wechaty-puppet-bridge and run a Wechaty bot against a supported backend.
+---
+
+## Install
+
+```bash
+npm i wechaty wechaty-puppet-bridge
+```
+
+Pin a version that matches the backend you need. Newer releases add backends without removing older ones; check the [backends overview](./backends/overview/) for the package version that ships each agent.
+
+## Minimal Wechaty bot
+
+```typescript
+import { WechatyBuilder } from 'wechaty'
+import { PuppetAgentWechat } from 'wechaty-puppet-bridge'
+
+const puppet = new PuppetAgentWechat({
+  baseUrl: process.env.AGENT_WECHAT_URL || 'http://127.0.0.1:6174',
+  token: process.env.AGENT_WECHAT_TOKEN!,
+  account: process.env.AGENT_WECHAT_ACCOUNT!,
+})
+
+const bot = WechatyBuilder.build({ puppet })
+
+bot.on('message', msg => {
+  if (msg.text() === 'ding') void msg.say('dong')
+})
+
+await bot.start()
+```
+
+This example uses **agent-wechat**. Other backends use different Puppet classes and options — see [Backends](./backends/overview/).
+
+## Prerequisites by backend
+
+| Backend | You need |
+| --- | --- |
+| [agent-wechat](./backends/agent-wechat/) | Running `wx serve`, logged-in account, API token |
+| [Gewechat](./backends/gewechat/) | Running Gewechat service + app id / token |
+| [WeChatFerry](./backends/wechatferry/) | Windows host with WeChatFerry attached to a supported WeChat client |
+| wxhelper / wxbot | Matching WeChat client version and helper DLL / service |
+
+## Examples in this repo
+
+From a clone of [puppet-bridge](https://github.com/atorber/puppet-bridge):
+
+```bash
+npm install
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_TOKEN=<token>
+export AGENT_WECHAT_ACCOUNT=<account-id>
+npm run start:ripe:agent-wechat:info
+```
+
+:::aside[Good to know]
+The example scripts load `dotenv`, so you can put the same variables in a local `.env` file instead of exporting them in the shell.
+:::

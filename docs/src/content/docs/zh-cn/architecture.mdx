@@ -1,0 +1,40 @@
+---
+title: 架构
+description: puppet-bridge 如何把 Wechaty Puppet 调用映射到后端 Agent。
+---
+
+## 分层
+
+```text
+Wechaty Bot / 插件
+        ↓
+Puppet*  →  Bridge  →  Client（HTTP / WS / MQTT / SSE）
+                              ↓
+                         机器人后端 / daemon
+```
+
+1. **Puppet** — 实现 `wechaty-puppet` 方法并对外抛 Wechaty 事件。
+2. **Bridge** — 后端适配层，把 Wechaty 形状的调用转成 Agent API，并规范化入站事件。
+3. **Client** — 到 Agent 的传输层。
+
+## 入站消息
+
+| 后端 | 入站方式 |
+| --- | --- |
+| agent-wechat | 原生 **SSE**，再 REST 拉取消息详情 |
+| Gewechat | 该服务配置的 HTTP 回调 / 轮询 |
+| WeChatFerry / wxhelper | helper 进程的本地 hook / IPC |
+
+agent-wechat：Bridge 在 login 后打开 SSE，处理 `message.committed`，请求 `GET /messages/{id}`，再发出 Wechaty `message`。
+
+## 出站消息
+
+Puppet 方法调用 Bridge 的发送助手。需要幂等的后端（如 agent-wechat）会为每次尝试生成 `Idempotency-Key`，结果不确定时不会静默换新 key 重试。
+
+## 源码目录
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/puppet/puppet-bridge-*.ts` | Wechaty Puppet 实现 |
+| `src/agents/<name>/` | 某一后端的 Bridge + Client |
+| `examples/` | 可运行示例 |

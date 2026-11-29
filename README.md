@@ -12,12 +12,23 @@ puppet-bridge 是一个虚拟的第三方Wechaty Puppet，实际上它只是一�
 
 如果你想方便且高效的使用免费的机器人，那么它是一个很好的选择，它不需要token同时又能使用Wechaty进行聊天机器人开发。
 
-获取更多信息 [项目文档](https://www.yuque.com/atorber/chatflow/mean34ibdoonvox4)
+获取更多信息：
+
+- 站点文档（英文 / 简体中文）：[https://atorber.github.io/puppet-bridge/](https://atorber.github.io/puppet-bridge/)（需启用 GitHub Pages 后可用）
+- 语雀文档：[项目文档](https://www.yuque.com/atorber/chatflow/mean34ibdoonvox4)
+
+本地预览文档：
+
+```bash
+npm --prefix docs install
+npm run docs:dev
+```
 
 ## 示例代码
 
 |源项目|WeChat|实例代码|安装|
 |--|--|--|--|
+|[agent-wechat](https://github.com/atorber/agent-wechat)|native daemon (`wx serve`)|[示例代码](./examples/ripe-wechaty-agent-wechat.ts)|见下方 agent-wechat 说明|
 |[Devo919/Gewechat](https://github.com/Devo919/Gewechat)|iPad协议|[示例代码](./examples/ripe-wechaty-Devo919-Gewechat.ts) |npm i wechaty-puppet-bridge@0.16.0|
 |[lich0821/WeChatFerry](https://github.com/lich0821/WeChatFerry)|v3.9.10.27|[示例代码](./examples/ripe-wechaty-lich0821-WeChatFerry-3091027.ts) |npm i wechaty-puppet-bridge@0.15.0|
 |[jwping/wxbot](https://github.com/jwping/wxbot)|v3.9.8.25|[示例代码](./examples/ripe-wechaty-jwping-wxbot-3090825.ts)|npm i wechaty-puppet-bridge@0.15.0|
@@ -45,6 +56,48 @@ npm i wechaty-puppet-bridge@0.16.0
 4. WeChatFerry - 一个玩微信的工具 [lich0821/WeChatFerry](https://github.com/lich0821/WeChatFerry)
 
 5. Gewechat -  Gewechat🤖，个人微信免费开源框架 [Devo919/Gewechat](https://github.com/Devo919/Gewechat)
+
+6. agent-wechat - 独立 native daemon（HTTP `/v1` + SSE）[atorber/agent-wechat](https://github.com/atorber/agent-wechat)
+
+### agent-wechat（`PuppetAgentWechat`）
+
+对接已运行的 `wx serve`，不内嵌登录/扫码（账号需已在 daemon 侧登录）。
+
+**已支持：** 文本收发（含群 @）、图片/文件/视频/语音收发、URL 卡片发送、消息撤回与媒体转发、联系人/群列表与刷新、建群/拉人/踢人/退群/改群名、联系人备注与头像、群公告读取/清空、群内昵称、好友搜索/申请/接受、会话已读/免打扰/置顶、断线重连（`POST /connect`）。
+
+**暂不支持：** 扫码登录（需 daemon 侧已登录）、小程序/位置/名片发送、设置非空群公告、标签、修改自己昵称/签名。
+
+令牌建议 scopes：`read` + `send` + `media`（群编辑与好友申请再加 `admin`）。
+
+```bash
+# 终端 1：启动 daemon 并确保账号已登录
+wx serve
+
+# 终端 2：创建只读+发送权限的令牌（示例）
+wx tokens create puppet-bridge --accounts <ACCOUNT_ID> --scopes read --scopes send
+
+# 终端 3：跑 Wechaty 示例
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_TOKEN=<token>
+export AGENT_WECHAT_ACCOUNT=<ACCOUNT_ID>
+npm run start:ripe:agent-wechat:info
+```
+
+```typescript
+import { WechatyBuilder } from 'wechaty'
+import { PuppetAgentWechat } from 'wechaty-puppet-bridge'
+
+const puppet = new PuppetAgentWechat({
+  baseUrl: process.env.AGENT_WECHAT_URL || 'http://127.0.0.1:6174',
+  token: process.env.AGENT_WECHAT_TOKEN!,
+  account: process.env.AGENT_WECHAT_ACCOUNT!,
+})
+const bot = WechatyBuilder.build({ puppet })
+bot.on('message', msg => {
+  if (msg.text() === 'ding') void msg.say('dong')
+})
+await bot.start()
+```
 
 ## 功能清单
 

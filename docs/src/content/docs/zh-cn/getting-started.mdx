@@ -1,0 +1,60 @@
+---
+title: 快速开始
+description: 安装 wechaty-puppet-bridge，并用支持的后端跑起一个 Wechaty 机器人。
+---
+
+## 安装
+
+```bash
+npm i wechaty wechaty-puppet-bridge
+```
+
+请按你使用的后端选择合适的包版本。新版本会增加后端，一般不会立刻删掉旧后端；各 Agent 对应的版本见 [后端一览](./backends/overview/)。
+
+## 最小示例
+
+```typescript
+import { WechatyBuilder } from 'wechaty'
+import { PuppetAgentWechat } from 'wechaty-puppet-bridge'
+
+const puppet = new PuppetAgentWechat({
+  baseUrl: process.env.AGENT_WECHAT_URL || 'http://127.0.0.1:6174',
+  token: process.env.AGENT_WECHAT_TOKEN!,
+  account: process.env.AGENT_WECHAT_ACCOUNT!,
+})
+
+const bot = WechatyBuilder.build({ puppet })
+
+bot.on('message', msg => {
+  if (msg.text() === 'ding') void msg.say('dong')
+})
+
+await bot.start()
+```
+
+上面示例使用 **agent-wechat**。其他后端的 Puppet 类和参数不同，见 [后端对接](./backends/overview/)。
+
+## 各后端前置条件
+
+| 后端 | 你需要准备 |
+| --- | --- |
+| [agent-wechat](./backends/agent-wechat/) | 已运行的 `wx serve`、已登录账号、API token |
+| [Gewechat](./backends/gewechat/) | 已运行的 Gewechat 服务与凭证 |
+| [WeChatFerry](./backends/wechatferry/) | Windows 主机 + 匹配版本的微信客户端与 Ferry |
+| wxhelper / wxbot | 匹配的微信客户端版本与 helper / 服务 |
+
+## 仓库内示例
+
+克隆 [puppet-bridge](https://github.com/atorber/puppet-bridge) 后：
+
+```bash
+npm install
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_TOKEN=<token>
+export AGENT_WECHAT_ACCOUNT=<account-id>
+npm run start:ripe:agent-wechat:info
+```
+
+:::aside[说明]
+示例脚本会加载 `dotenv`，也可以把同样的变量写进本地 `.env`，不必在 shell 里 export。
+:::

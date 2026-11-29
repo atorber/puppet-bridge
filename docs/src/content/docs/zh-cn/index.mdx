@@ -1,0 +1,35 @@
+---
+title: puppet-bridge
+description: 把开源微信机器人桥接到 Wechaty Puppet。
+template: splash
+hero:
+  tagline: 通过 HTTP、WebSocket、MQTT 或 SSE 把开源微信机器人接到 Wechaty，无需付费 Wechaty token。
+  actions:
+    - text: 快速开始
+      link: getting-started/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/atorber/puppet-bridge
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+```text
+Wechaty 应用  →  puppet-bridge（Puppet → Bridge → Client）  →  机器人后端  ⇄  微信
+```
+
+`puppet-bridge` 实现 Wechaty Puppet 接口，并把调用转发到选定的后端 Agent。每个后端有自己的 Bridge，负责对接该项目的 API。
+
+<CardGrid>
+  <Card title="安装与运行" icon="rocket">
+    安装 npm 包并选择后端。[快速开始 →](./getting-started/)
+  </Card>
+  <Card title="agent-wechat" icon="puzzle">
+    基于 HTTP `/v1` + SSE 的 native daemon。[agent-wechat 指南 →](./backends/agent-wechat/)
+  </Card>
+  <Card title="整体结构" icon="information">
+    Puppet、Bridge 与 Agent 分层。[架构 →](./architecture/)
+  </Card>
+</CardGrid>

@@ -71,3 +71,6 @@ msgStore.json
 msgStore-wxbot.json
 tests/test2.js
 .docs/*
+docs/node_modules/
+docs/dist/
+docs/.astro/

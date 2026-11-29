@@ -1,0 +1,8 @@
+/* Keep Starlight defaults; tighten hero spacing for this project. */
+:root {
+  --sl-content-width: 48rem;
+}
+
+.hero {
+  padding-block: 2rem;
+}

@@ -1,0 +1,54 @@
+---
+title: agent-wechat
+description: 通过 HTTP 与 SSE 把 Wechaty 接到已运行的 agent-wechat daemon。
+---
+
+[`agent-wechat`](https://github.com/atorber/agent-wechat) 提供 native WeChat daemon（`wx serve`）。puppet-bridge 只调用其公开 HTTP API v1 与事件流，**不会**在 Puppet 内嵌扫码登录。
+
+## 你需要
+
+1. `wx serve` 已监听（默认 `http://127.0.0.1:6174`）
+2. daemon 上账号已连接 / 登录
+3. 具备 `read` + `send` 的 Bearer token（附件再加 `media`；改群与好友申请再加 `admin`）
+
+```bash
+wx serve
+wx tokens create puppet-bridge \
+  --accounts <ACCOUNT_ID> \
+  --scopes read --scopes send --scopes media
+```
+
+## 环境变量
+
+| 变量 | 必填 | 默认 |
+| --- | --- | --- |
+| `AGENT_WECHAT_URL` | 否 | `http://127.0.0.1:6174` |
+| `AGENT_WECHAT_TOKEN` | 是 | — |
+| `AGENT_WECHAT_ACCOUNT` | 是 | daemon 账号 id |
+
+## 跑示例
+
+```bash
+export AGENT_WECHAT_URL=http://127.0.0.1:6174
+export AGENT_WECHAT_TOKEN=<token>
+export AGENT_WECHAT_ACCOUNT=<ACCOUNT_ID>
+npm run start:ripe:agent-wechat:info
+```
+
+## 入站消息如何到达
+
+1. 检查 daemon 状态（服务中为 `ready`）
+2. 确认账号 `connection` 为 `online`（必要时 `POST /connect`）
+3. 打开 `GET /v1/accounts/{account}/events/stream?newest=true`
+4. 收到 `message.committed` 后 REST 拉消息并抛出 Wechaty `message`
+5. `POST /consumers/{name}/ack` 确认 cursor
+
+## 支持与不支持
+
+**支持：** 文本（含群 @）、图片/文件/视频/语音收发、URL 卡片、撤回、联系人/群列表、建群拉人踢人退群改名、备注与头像、群公告读取/清空、好友搜索/申请/接受、会话已读。
+
+**不支持：** Puppet 内扫码登录、小程序/位置/名片发送、设置非空群公告、标签、改自己昵称/签名。
+
+静音、置顶、群内昵称仅在 Bridge 层提供，Wechaty 没有对应 Puppet API。
+
+更多字段见 [配置项](../reference/options/#agent-wechat)。

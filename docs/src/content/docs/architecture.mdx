@@ -1,0 +1,42 @@
+---
+title: Architecture
+description: How puppet-bridge maps Wechaty Puppet calls onto backend agents.
+---
+
+## Layers
+
+```text
+Wechaty Bot / plugins
+        ↓
+Puppet*  →  Bridge  →  Client (HTTP / WS / MQTT / SSE)
+                              ↓
+                         Bot backend / daemon
+```
+
+1. **Puppet** — implements `wechaty-puppet` methods (`messageSendText`, `contactList`, …) and emits Wechaty events.
+2. **Bridge** — backend-specific adapter. Translates Wechaty-shaped calls into the agent API and normalizes inbound events.
+3. **Client** — transport to the agent (REST, WebSocket, MQTT, or SSE).
+
+## Inbound messages
+
+How events reach Wechaty depends on the backend:
+
+| Backend | Inbound path |
+| --- | --- |
+| agent-wechat | Native **SSE** (`GET /v1/accounts/{id}/events/stream`) then REST fetch of the message |
+| Gewechat | HTTP callback / poll as configured by that service |
+| WeChatFerry / wxhelper | Local hooks or IPC from the helper process |
+
+For agent-wechat, the Bridge opens the SSE stream after login, handles `message.committed`, loads `GET /messages/{id}`, then emits a Wechaty `message` event.
+
+## Outbound messages
+
+Puppet methods call Bridge send helpers. Backends that require idempotency (agent-wechat) generate an `Idempotency-Key` per attempt and surface uncertain outcomes instead of silently retrying with a new key.
+
+## Source layout
+
+| Path | Role |
+| --- | --- |
+| `src/puppet/puppet-bridge-*.ts` | Wechaty Puppet implementations |
+| `src/agents/<name>/` | Bridge + client for one backend |
+| `examples/` | Runnable Wechaty and raw-bridge samples |

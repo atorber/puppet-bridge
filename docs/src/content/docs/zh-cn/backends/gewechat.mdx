@@ -1,0 +1,18 @@
+---
+title: Gewechat
+description: 把 Devo919/Gewechat 接到 Wechaty。
+---
+
+[Gewechat](https://github.com/Devo919/Gewechat) 提供 iPad 风格微信会话的 HTTP API。puppet-bridge 在 `src/agents/Devo919-Gewechat/` 下封装了对应的 Puppet 与 Bridge。
+
+## 运行
+
+1. 启动 Gewechat 并完成其登录流程。
+2. 按示例文件中的参数填写服务地址与凭证。
+3. 执行：
+
+```bash
+npm run gewe:ripe
+```
+
+包含该后端的 npm 版本见仓库 README（历史上约 `wechaty-puppet-bridge@0.16.0`）。

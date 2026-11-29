@@ -1,0 +1,26 @@
+---
+title: Capabilities
+description: What Wechaty Puppet methods agent-wechat supports through puppet-bridge.
+---
+
+Matrix for **agent-wechat** via `PuppetAgentWechat`. Other backends differ; treat this as the native-daemon baseline.
+
+| Area | Status |
+| --- | --- |
+| Text send / receive (+ group @) | Supported |
+| Image / file / video / voice | Supported |
+| URL card send | Supported |
+| Message recall | Supported |
+| Message forward (text / url / media) | Supported |
+| Contact list, remark, avatar get | Supported |
+| Room list, create, add, del, quit, topic | Supported |
+| Room announcement get / clear | Supported (set non-empty: no) |
+| Friendship search / add / accept | Supported (phone search: no) |
+| Conversation read-mark | Supported |
+| Mini-program / location / contact card send | Not supported |
+| Tags | Not supported |
+| Self name / signature / avatar set | Not supported |
+| QR login inside the puppet | Not supported (login on daemon) |
+| Mute / pin / room my-name | Bridge only (no Wechaty API) |
+
+Daemon status must be `ready` and the account `connection` `online` before the Bridge starts the SSE watcher.

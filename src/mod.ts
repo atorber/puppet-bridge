@@ -10,6 +10,7 @@ import { PuppetBridge as PuppetBridgeTtttupupWxhelperV3091019 } from './puppet/p
 import { PuppetBridge } from './puppet/puppet-bridge-lich0821-WeChatFerry-391027.js'
 import { PuppetBridge as PuppetGeWe } from './puppet/puppet-bridge-ipad.js'
 import { PuppetBridge as PuppetBridgeHi } from './puppet/puppet-bridge-hi.js'
+import { PuppetBridge as PuppetAgentWechat } from './puppet/puppet-bridge-agent-wechat.js'
 import { Client as Gewe } from './agents/Devo919-Gewechat/client/mod.js'
 
 export {
@@ -25,6 +26,7 @@ export {
   PuppetBridgeTtttupupWxhelperV3091019,
   PuppetBridgeCixingguangming55555WechatBotV3091027,
   PuppetBridgeHi,
+  PuppetAgentWechat,
   Gewe,
 }
 export default PuppetBridge
